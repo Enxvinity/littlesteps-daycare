@@ -1,0 +1,70 @@
+/*
+ * Author: Hardy Ahuja
+ * Date: December 5, 2026
+ * File: src/app/globals.css
+ *
+ * Description:
+ * This stylesheet defines the LittleSteps design tokens and global base styles.
+ * Its inputs are the team's "Sharp edge" colour palette (white, light gray,
+ * medium gray, coral red, and mint green) plus an accessible charcoal ink colour
+ * for body text. Processing registers these values as Tailwind CSS v4 theme
+ * variables so every component can use utilities such as bg-mint, text-ink, and
+ * border-line, and sets sensible defaults for the page background, text colour,
+ * focus rings, and form controls. The output is one consistent visual language
+ * shared by the public website, the parent portal, the staff portal, and the
+ * owner dashboard on phones, tablets, and desktops.
+ */
+@import "tailwindcss";
+
+/* ---- Theme tokens (available as Tailwind utilities) ---- */
+@theme {
+  --color-white: #ffffff;
+  --color-line: #d9d9d9;
+  --color-slate: #898989;
+  --color-mint: #4dffbc;
+  --color-mint-soft: #dbfff1;
+  --color-mint-deep: #00a86b;
+  --color-coral: #ff4d4d;
+  --color-coral-soft: #ffe3e3;
+  --color-coral-deep: #c81e1e;
+  --color-ink: #18181b;
+  --color-ink-soft: #52525b;
+  --color-mist: #f4f4f5;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04), 0 4px 16px rgb(24 24 27 / 0.06);
+}
+
+/* ---- Base layer ---- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-mint-deep);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  ::selection {
+    background-color: var(--color-mint);
+    color: var(--color-ink);
+  }
+}

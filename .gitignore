@@ -1,0 +1,54 @@
+# ------------------------------------------------------------
+# LittleSteps - Git ignore rules
+# ------------------------------------------------------------
+
+# Local handoff notes (never pushed, never zipped)
+HANDOFF.md
+
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# Next.js build output
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment variables (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.production.local
+
+# Local-only tooling (load testing lives outside the repo, but guard anyway)
+/loadtest/
+/local-tools/
+
+# Deployment
+.vercel
+
+# Logs and debug output
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Coverage / testing
+/coverage
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.pem
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Brightspace-only deliverables if ever copied in by mistake
+/submissions/
+*.zip
