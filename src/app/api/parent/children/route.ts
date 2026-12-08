@@ -43,7 +43,7 @@ export const GET = route(async () => {
       "relationship, child:children(id, first_name, last_name, date_of_birth, allergies, status, program:programs(name))"
     )
     .eq("parent_id", user.id)
-  ) as ParentChildRow[];
+    ) as unknown as ParentChildRow[];
 
   //3. Skip withdrawn children and convert to camelCase
   const children: ParentChild[] = [];
