@@ -1,5 +1,5 @@
 /**
- * Author: [TEAMMATE PLACEHOLDER — Track A: Millie Julianne Padua OR Micah Grace Ramos]
+ * Author: Micah Grace Ramos
  * Date: December 5, 2026
  * File: src/content/staff-profiles.ts
  *
@@ -21,7 +21,6 @@ export type StaffProfile = {
   bio: string;
 };
 
-// The first two match the seeded demo accounts (owner and staff).
 export const STAFF_PROFILES: StaffProfile[] = [
   {
     name: "Priya Sandhu",
@@ -37,5 +36,26 @@ export const STAFF_PROFILES: StaffProfile[] = [
     yearsExperience: 6,
     bio: "Jordan loves music, mud kitchens, and helping toddlers find their words.",
   },
-  // TODO (Track A): add the other three educators (infant room, preschool room, before & after school).
+
+  {
+    name: "[Infant room educator]",
+    role: "Infant Room Lead",
+    certification: "[Certification level]",
+    yearsExperience: 0,
+    bio: "[One friendly sentence about this educator.]",
+  },
+  {
+    name: "[Preschool room educator]",
+    role: "Preschool Room Lead",
+    certification: "[Certification level]",
+    yearsExperience: 0,
+    bio: "[One friendly sentence about this educator.]",
+  },
+  {
+    name: "[Before & after school educator]",
+    role: "Before & After School Lead",
+    certification: "[Certification level]",
+    yearsExperience: 0,
+    bio: "[One friendly sentence about this educator.]",
+  },
 ];

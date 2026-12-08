@@ -1,5 +1,5 @@
 /**
- * Author: [TEAMMATE PLACEHOLDER — Track A: Millie Julianne Padua OR Micah Grace Ramos]
+ * Author: Micah Grace Ramos
  * Date: December 5, 2026
  * File: src/app/api/applications/route.ts
  *
@@ -14,20 +14,40 @@
  * The output will be JSON shaped as { data: EnrollmentResponse } with status
  * 201, or a clear 400 error. Until implemented it returns 501 Not Implemented.
  */
-import { notImplemented, route } from "@/lib/api";
+import { ok, publicClient, readJson, route, unwrap } from "@/lib/api";
+import { enrollmentRequestSchema, type EnrollmentResponse } from "@/contracts/public-api";
 
-// TODO (Track A): implement POST /api/applications
-//   1. Read and validate the body:
-//        const input = await readJson(request, enrollmentRequestSchema);
-//      (import readJson/ok/publicClient from "@/lib/api" and the schema from "@/contracts/public-api")
-//   2. Create a per-request client: const supabase = await publicClient();
-//   3. Call the atomic database function with supabase.rpc("submit_enrollment_application", {
-//        p_program_id, p_child_first_name, p_child_last_name, p_child_date_of_birth,
-//        p_guardian_name, p_guardian_email, p_guardian_phone, p_preferred_start_date, p_notes })
-//   4. The RPC returns an array with one row { application_id, application_status, waitlist_position }.
-//      Map it to EnrollmentResponse (camelCase) and return ok(response, 201).
-//   5. Use unwrap(...) so database errors (e.g. "Program not found") become proper HTTP errors.
-//   6. Test: submit to the Infant program (it is full) and confirm you get status "waitlisted".
-export const POST = route(async () => {
-  return notImplemented("Online enrollment");
+type SubmitResult = {
+  application_id: string;
+  application_status: "pending" | "waitlisted";
+  waitlist_position: number | null;
+};
+
+export const POST = route(async (request) => {
+  const input = await readJson(request, enrollmentRequestSchema);
+
+  const supabase = await publicClient();
+
+  const rows = unwrap(
+    await supabase.rpc("submit_enrollment_application", {
+      p_program_id: input.programId,
+      p_child_first_name: input.childFirstName,
+      p_child_last_name: input.childLastName,
+      p_child_date_of_birth: input.childDateOfBirth,
+      p_guardian_name: input.guardianName,
+      p_guardian_email: input.guardianEmail,
+      p_guardian_phone: input.guardianPhone,
+      p_preferred_start_date: input.preferredStartDate,
+      p_notes: input.notes || null,
+    }),
+  ) as SubmitResult[];
+
+  const row = rows[0];
+  const response: EnrollmentResponse = {
+    applicationId: row.application_id,
+    status: row.application_status,
+    waitlistPosition: row.waitlist_position,
+  };
+
+  return ok(response, 201);
 });
