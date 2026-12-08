@@ -13,7 +13,7 @@
  * will be JSON { data: ParentReport[] } for the portal's daily feed. Until
  * implemented it returns 501 Not Implemented.
  */
-import { ok, readQuery, requireApiUser, route, unwrap } from "@/lib/api";
+import { ok, requireApiUser, route, unwrap } from "@/lib/api";
 import { REPORT_SELECT } from "@/lib/reports";
 import { parentReportsQuerySchema, type ParentReport } from "@/contracts/parent-api";
 import { DailyReportRow } from "@/types/database";

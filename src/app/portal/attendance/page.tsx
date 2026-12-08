@@ -14,23 +14,16 @@
  */
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/Card";
-import { ScaffoldNotice } from "@/components/scaffold/ScaffoldNotice";
-
+import { AttendanceList } from "./AttendanceList"; 
+ 
 export const metadata: Metadata = { title: "Attendance" };
-
+ 
 export default function ParentAttendancePage() {
   return (
     <>
       <PageHeader title="Attendance" description="Drop-off and pick-up times for the last two weeks." />
-      <ScaffoldNotice
-        track="B"
-        title="Parent attendance history"
-        tasks={[
-          "Implement GET /api/parent/attendance.",
-          "Move the list into a client component that calls useApi('/api/parent/attendance').",
-          "Show date, child name, formatTime(check_in_at) – formatTime(check_out_at), or 'Still at the centre'.",
-        ]}
-      />
+      <AttendanceList />
     </>
   );
 }
+ 

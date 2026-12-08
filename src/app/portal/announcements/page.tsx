@@ -14,23 +14,15 @@
  */
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/Card";
-import { ScaffoldNotice } from "@/components/scaffold/ScaffoldNotice";
-
+import { AnnouncementList } from "@/app/portal/announcements/AnnouncementList";
+ 
 export const metadata: Metadata = { title: "Announcements" };
-
+ 
 export default function ParentAnnouncementsPage() {
   return (
     <>
       <PageHeader title="Announcements" description="News and reminders from the LittleSteps team." />
-      <ScaffoldNotice
-        track="B"
-        title="Parent announcements"
-        tasks={[
-          "GET /api/announcements already works for parents — no new route needed.",
-          "Create a client component that calls useApi<AnnouncementWithAuthor[]>('/api/announcements').",
-          "Render cards: title, Pinned badge, formatDateTime(published_at), author_name, body (whitespace-pre-line).",
-        ]}
-      />
+      <AnnouncementList />
     </>
   );
 }
