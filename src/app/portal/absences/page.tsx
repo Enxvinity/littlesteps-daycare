@@ -4,14 +4,13 @@
  * File: src/app/portal/absences/page.tsx
  *
  * Description:
- * This page will let a parent tell the centre, from their phone, that a child
- * will be absent or picked up early. Its inputs will be the parent's children
- * (GET /api/parent/children), their past and upcoming notices (GET
- * /api/parent/absences), and the AbsenceForm entries. Processing will render the
- * form, submit new notices with POST, list existing notices with a "Seen by
- * staff" badge once acknowledged, and allow cancelling a future, not-yet-seen
- * notice with DELETE. The output will be a quick, mobile-friendly way to keep
- * the attendance board accurate without a phone call.
+ * This page lets a parent tell the centre, from their phone, that a child will
+ * be absent or picked up early. Its input is a visit from a signed-in parent,
+ * already verified by the portal layout. Processing sets the browser tab title
+ * and page heading. It then renders the AbsenceNotices client component, which
+ * holds the notice form and the list of notices already sent. The output is a
+ * quick, mobile-friendly way to keep the staff attendance board accurate without
+ * a phone call.
  */
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/Card";

@@ -4,20 +4,19 @@
  * File: src/app/portal/attendance/page.tsx
  *
  * Description:
- * This page will show the signed-in parent when each of their children arrived
- * and left over the last two weeks. Its input will be the attendance history
- * from GET /api/parent/attendance, optionally filtered to one child. Processing
- * will group records by day, format arrival and departure times in Calgary time,
- * and show "Still at the centre" when a child is checked in but not yet out. The
- * output will be a simple, readable attendance log the family can check from
- * their phone.
+ * This page shows the signed-in parent when each of their children arrived and
+ * left over the last two weeks. Its input is a visit from a parent; the portal
+ * layout has already confirmed the parent role. Processing sets the browser tab
+ * title and the page heading. It then renders the AttendanceList client
+ * component, which loads the records from GET /api/parent/attendance. The output
+ * is a simple, readable attendance log the family can check from their phone.
  */
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/Card";
-import { AttendanceList } from "./AttendanceList"; 
- 
+import { AttendanceList } from "./AttendanceList";
+
 export const metadata: Metadata = { title: "Attendance" };
- 
+
 export default function ParentAttendancePage() {
   return (
     <>
@@ -26,4 +25,4 @@ export default function ParentAttendancePage() {
     </>
   );
 }
- 
+

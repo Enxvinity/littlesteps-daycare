@@ -4,18 +4,18 @@
  * File: src/app/api/parent/children/route.ts
  *
  * Description:
- * This REST endpoint will return the children linked to the signed-in parent.
- * Its input is a GET request from a signed-in parent; other roles receive 403.
- * Processing will query parent_children joined to children and programs for the
- * current user only, relying on Row-Level Security as a second guarantee that a
- * parent can never see another family's child, and map each row to the
- * ParentChild shape in src/contracts/parent-api.ts. The output will be JSON
- * { data: ParentChild[] } used by the portal's child switcher. Until implemented
- * it returns 501 Not Implemented.
+ * This REST endpoint returns the children linked to the signed-in parent. Its
+ * input is a GET request from a signed-in parent; other roles receive a 403
+ * error. Processing queries parent_children joined to children and programs for
+ * the current user only, and Row-Level Security gives a second guarantee that a
+ * parent can never see another family's child. Withdrawn children are skipped
+ * and each row is converted to the camelCase ParentChild shape from
+ * src/contracts/parent-api.ts. The output is JSON { data: ParentChild[] } used
+ * by the portal's child switcher and the absence form.
  */
 import { ok, requireApiUser, route, unwrap } from "@/lib/api";
 import type { ParentChild } from "@/contracts/parent-api";
- 
+
 // What one row looks like after the join
 type ParentChildRow = {
   relationship: string;
@@ -29,13 +29,13 @@ type ParentChildRow = {
     program: { name: string } | null;
   } | null;
 };
- 
-// GET /api/parent/children
+
+// ---- GET /api/parent/children ----
 export const GET = route(async () => {
-  // 1. Only parents may call this
+  // ---- 1. Only parents may call this ----
   const { supabase, user } = await requireApiUser(["parent"]);
- 
-  // 2. Load this parent's links, with each child's details and program name
+
+  // ---- 2. Load this parent's links, with each child's details and program name ----
   const rows = unwrap(
     await supabase
       .from("parent_children")
@@ -44,13 +44,13 @@ export const GET = route(async () => {
       )
       .eq("parent_id", user.id)
   ) as unknown as ParentChildRow[];
- 
-  // 3. Skip withdrawn children and convert to camelCase
+
+  // ---- 3. Skip withdrawn children and convert to camelCase ----
   const children: ParentChild[] = [];
   for (const row of rows) {
     const child = row.child;
     if (!child || child.status === "withdrawn") continue;
- 
+
     children.push({
       id: child.id,
       firstName: child.first_name,
@@ -61,7 +61,7 @@ export const GET = route(async () => {
       relationship: row.relationship,
     });
   }
- 
-  // 4. Send them back
+
+  // ---- 4. Send them back ----
   return ok(children);
 });

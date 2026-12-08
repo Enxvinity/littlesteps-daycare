@@ -4,14 +4,15 @@
  * File: src/app/portal/absences/AbsenceForm.tsx
  *
  * Description:
- * This client component will be the absence and early-pickup form in the parent
- * portal. Its inputs are the child (from the parent's linked children), the
- * notice type, the date, a pick-up time for early pickups, and an optional
- * reason. Processing will keep the fields in React state, show the time field
- * only for early pickups, validate with absenceNoticeRequestSchema, send the
- * notice to POST /api/parent/absences, and show a confirmation or the server's
- * field errors. The output will be a notice that appears immediately on the
- * staff attendance board and absence list.
+ * This client component is the absence and early-pickup form in the parent
+ * portal. Its inputs are the child (chosen from the parent's linked children),
+ * the notice type, the date, a pick-up time for early pickups, and an optional
+ * reason. Processing keeps the fields in React state, shows the time field only
+ * for early pickups, and checks the form with absenceNoticeRequestSchema in the
+ * browser before sending anything. Valid notices are posted to POST
+ * /api/parent/absences, and any field errors from the server are shown under the
+ * matching input. The output is a confirmation message and a notice that appears
+ * straight away on the staff attendance board and absence list.
  */
 "use client";
 
@@ -25,40 +26,34 @@ import { ApiClientError, apiRequest, errorMessage } from "@/lib/api-client";
 import { calgaryToday } from "@/lib/format";
 import { absenceNoticeRequestSchema, type ParentChild } from "@/contracts/parent-api";
 
-
 type FieldErrors = Record<string, string[] | undefined>;
 
-// TODO (Track B): build the absence form.
-//   1. Load children with useApi<ParentChild[]>("/api/parent/children").
-//   2. Fields: child <Select>, type radio (Absent / Early pickup), date (type="date", min = calgaryToday()),
-//      pickup time (type="time", only when early pickup), reason <Textarea>.
-//   3. Submit with apiRequest("/api/parent/absences", "POST", body) and show a success Alert.
-//   4. Accept an onSubmitted callback prop so the page can reload its list of notices.
 export function AbsenceForm({ onSubmitted }: {onSubmitted?: () => void }) {
 
-  //1. Load the parent's children for the dropdown
+  // ---- 1. Load the parent's children for the dropdown ----
   const { data: children, loading } = useApi<ParentChild[]>("/api/parent/children");
 
-  //2. Form fields
+  // ---- 2. Form fields ----
   const [childId, setChildId] = useState("");
   const [noticeType, setNoticeType] = useState<"absence" | "early_pickup">("absence");
   const [noticeDate, setNoticeDate] = useState(calgaryToday());
   const [pickupTime, setPickupTime] = useState("");
   const [reason, setReason] = useState("");
 
-  //Message
+  // ---- Feedback messages ----
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorText, setErrorText] = useState<string | null>(null);
   const [successText, setSuccessText] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // ---- Submit: check in the browser, then POST ----
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setFieldErrors({});
     setErrorText(null);
     setSuccessText(null);
 
-    //Build the body (only send pickup time for early pickups)
+    // Build the body (only send pickup time for early pickups)
     const body = {
       childId,
       noticeType,
@@ -79,14 +74,14 @@ export function AbsenceForm({ onSubmitted }: {onSubmitted?: () => void }) {
       return;
     }
 
-    // 3. Send to the server
+    // ---- 3. Send to the server ----
     setSaving(true);
     try {
       await apiRequest("/api/parent/absences", "POST", check.data);
       setSuccessText("Thank you! Your notice was sent to the centre.");
       setPickupTime("");
       setReason("");
-      onSubmitted?.(); //4. let the page reload its list
+      onSubmitted?.(); // let the page reload its list
     } catch (caught) {
       if (caught instanceof ApiClientError && caught.fieldErrors) {
         setFieldErrors(caught.fieldErrors);
@@ -132,7 +127,7 @@ export function AbsenceForm({ onSubmitted }: {onSubmitted?: () => void }) {
         {/* Type */}
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-semibold text-ink">Type of Notice</legend>
-          <label className="inline-flex items-center gap=2 text-[15px] text-ink">
+          <label className="inline-flex items-center gap-2 text-[15px] text-ink">
             <input
               type="radio"
               name="noticeType"

@@ -1,19 +1,18 @@
 /**
- * 
+ * Author: Millie Julianne Padua
  * Date: December 5, 2026
  * File: src/contracts/parent-api.ts
  *
  * Description:
- * This file is the agreed contract for the parent REST API owned by Track B:
- * GET /api/parent/children, GET /api/parent/reports, GET /api/parent/attendance,
- * GET and POST /api/parent/absences, and DELETE /api/parent/absences/[id]. Its
- * inputs are the query parameters and JSON bodies those routes accept. Processing
- * is done by the Zod schemas below, which validate the absence-notice form and
- * the query filters, while the response types describe exactly what each route
- * must return to the parent portal pages. The outputs are the exported schemas
- * and types shared by the parent pages and routes so both halves fit together.
- * The contract was set up with the project scaffold; Track B may extend it but
- * should keep the field names.
+ * This file is the agreed contract for the parent REST API in Track B: GET
+ * /api/parent/children, GET /api/parent/reports, GET /api/parent/attendance, GET
+ * and POST /api/parent/absences, and DELETE /api/parent/absences/[id]. Its
+ * inputs are the query parameters and JSON bodies those routes accept.
+ * Processing is done by the Zod schemas below, which validate the absence-notice
+ * form and the query filters, including the rule that an early pickup must have
+ * a pick-up time. The response types describe exactly what each route returns to
+ * the parent portal pages. The outputs are the exported schemas and types,
+ * shared by the browser forms and the server routes so both sides always agree.
  */
 import { z } from "zod";
 import type { AbsenceNoticeRow, AttendanceRow, DailyReportRow } from "@/types/database";
