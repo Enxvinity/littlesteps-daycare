@@ -1,5 +1,5 @@
 /**
- * Author: [TEAMMATE PLACEHOLDER — Track B: Millie Julianne Padua OR Micah Grace Ramos]
+ * Author: Millie Julianne Padua
  * Date: December 5, 2026
  * File: src/app/api/parent/attendance/route.ts
  *

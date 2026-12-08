@@ -1,5 +1,5 @@
 /**
- * Author: [TEAMMATE PLACEHOLDER — Track B: Millie Julianne Padua OR Micah Grace Ramos]
+ * Author: Millie Julianne Padua
  * Date: December 5, 2026
  * File: src/app/api/parent/absences/[id]/route.ts
  *
@@ -13,15 +13,27 @@
  * planned around. The output will be JSON { data: { deleted: true } }, or a 404
  * when nothing could be deleted. Until implemented it returns 501.
  */
-import { notImplemented, route } from "@/lib/api";
+import { ApiError, ok, readIdParam, requireApiUser, unwrap, route } from "@/lib/api";
 
-// TODO (Track B): implement DELETE /api/parent/absences/[id]
-//   1. Add the second argument: (request: Request, { params }: { params: Promise<{ id: string }> })
-//   2. const id = await readIdParam(params);
-//   3. const { supabase } = await requireApiUser(["parent"]);
-//   4. const deleted = unwrap(await supabase.from("absence_notices").delete().eq("id", id).select("id"));
-//   5. If deleted is empty, throw new ApiError(404, "This notice can no longer be cancelled.");
-//   6. return ok({ deleted: true });
-export const DELETE = route(async () => {
-  return notImplemented("Absence notice cancellation");
+export const DELETE = route(
+  async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
+    
+    //1. Read and validate the id from the URL
+    const id = await readIdParam(params);
+
+    //2. Only parents may call this
+    const { supabase } = await requireApiUser (["parent"]);
+
+    //3. Try to delete. RLS only allows the parent's own notices that are 
+    // today or later and not yet acknowledged by staff.
+    const deleted = unwrap(
+      await supabase.from("absence_notices").delete().eq("id", id).select("id")
+    ) as { id: string } [];
+
+    //4. Nothing deleted = not theirs, in the past, or already acknowledged
+    if (deleted.length === 0) {
+      throw new ApiError(404, "This notice can no longer be cancelled.");
+    }
+
+  return ok({deleted: true});
 });

@@ -1,5 +1,5 @@
 /**
- * Author: [TEAMMATE PLACEHOLDER — Track B: Millie Julianne Padua OR Micah Grace Ramos]
+ * Author: Millie Julianne Padua
  * Date: December 5, 2026
  * File: src/app/api/parent/children/route.ts
  *
@@ -13,16 +13,54 @@
  * { data: ParentChild[] } used by the portal's child switcher. Until implemented
  * it returns 501 Not Implemented.
  */
-import { notImplemented, route } from "@/lib/api";
+import { ok, requireApiUser, route, unwrap } from "@/lib/api";
+import type { ParentChild } from "@/contracts/parent-api";
 
-// TODO (Track B): implement GET /api/parent/children
-//   1. const { supabase, user } = await requireApiUser(["parent"]);
-//   2. Query: supabase.from("parent_children")
-//        .select("relationship, child:children(id, first_name, last_name, date_of_birth, allergies, status, program:programs(name))")
-//        .eq("parent_id", user.id)
-//   3. unwrap(...) the result, skip children whose status is "withdrawn", and map to ParentChild (camelCase).
-//   4. return ok(children);
-//   5. Test as parent@parent.com: you should get exactly Ava and Noah Thompson.
+type ParentChildRow = {
+  relationship: string;
+  child: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    date_of_birth: string;
+    allergies: string | null;
+    status: string;
+    program: { name: string } | null;
+  } | null;
+};
+
+// GET /api/parent/children
 export const GET = route(async () => {
-  return notImplemented("Parent children list");
+  
+  //1. Only parents may call this
+  const { supabase, user } = await requireApiUser(["parent"]);
+
+  //2. Load this parent's links, with each child's details and program name
+  const rows = unwrap(
+    await supabase
+    .from("parent_children")
+    .select(
+      "relationship, child:children(id, first_name, last_name, date_of_birth, allergies, status, program:programs(name))"
+    )
+    .eq("parent_id", user.id)
+  ) as ParentChildRow[];
+
+  //3. Skip withdrawn children and convert to camelCase
+  const children: ParentChild[] = [];
+  for (const row of rows) {
+    const child = row.child;
+    if (!child || child.status === "withdrawn") continue;
+
+    children.push({
+      id: child.id,
+      firstName: child.first_name,
+      lastName: child.last_name,
+      dateOfBirth: child.date_of_birth,
+      programName: child.program?.name ?? "",
+      allergies: child.allergies,
+      relationship: row.relationship,
+    });
+  }
+
+  return ok(children);
 });
