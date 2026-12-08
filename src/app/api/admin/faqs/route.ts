@@ -9,9 +9,10 @@
  * the question, answer, sort order, and published flag. Processing checks that
  * the caller is the owner, validates the body with Zod so empty or overly long
  * text is rejected with field-level messages, and inserts the row through the
- * owner's Supabase session so Row-Level Security confirms the role a second time.
- * Outputs are JSON: { data: FaqRow[] } for GET and the created FaqRow (status
- * 201) for POST.
+ * owner's Supabase session so Row-Level Security confirms the role a second
+ * time. Outputs are JSON: { data: FaqRow[] } for GET and the created FaqRow
+ * (status 201) for POST. Validation errors come back as a 400 response that
+ * lists the problem for each field.
  */
 import { ok, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { faqToRow } from "@/lib/mappers";

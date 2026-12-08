@@ -8,7 +8,9 @@
  * exist, such as a mistyped link. Its input is any unmatched URL. Processing
  * renders a friendly message in the site's visual style with the brand mark and
  * offers clear ways forward instead of a blank error. The output is a 404 page
- * with buttons back to the home page and to the Programs & Fees page.
+ * with buttons back to the home page and to the Programs & Fees page. It needs
+ * no data from the server, so it renders instantly and works even if the
+ * database is unavailable.
  */
 import { LogoMark } from "@/components/layout/Logo";
 import { ButtonLink } from "@/components/ui/Button";

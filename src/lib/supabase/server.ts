@@ -12,7 +12,8 @@
  * time, and lets Supabase refresh session cookies when it is allowed to write
  * them. The output is a client whose database queries run as the signed-in user,
  * which means the Row-Level Security policies in PostgreSQL decide exactly what
- * that user can see or change.
+ * that user can see or change. API routes and Server Components call this helper
+ * at the start of every request.
  */
 import "server-only";
 import { cookies } from "next/headers";
@@ -21,8 +22,10 @@ import { getPublicEnv } from "@/lib/env";
 
 export async function createSupabaseServerClient() {
   const { supabaseUrl, supabaseAnonKey } = getPublicEnv();
+  // ---- Read this request's cookies ----
   const cookieStore = await cookies();
 
+  // ---- New client per request (never shared between users) ----
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {

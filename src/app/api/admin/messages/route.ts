@@ -4,12 +4,14 @@
  * File: src/app/api/admin/messages/route.ts
  *
  * Description:
- * This REST endpoint returns the contact-form inbox for the owner dashboard.
- * Its input is a GET request from a signed-in owner. Processing loads the most
+ * This REST endpoint returns the contact-form inbox for the owner dashboard. Its
+ * input is a GET request from a signed-in owner. Processing loads the most
  * recent 200 messages submitted through the public Contact page, showing unread
  * messages first and then newest first, using the owner's Supabase session so
  * Row-Level Security guarantees no other role can ever read them. The output is
- * JSON shaped as { data: ContactMessageRow[] }.
+ * JSON shaped as { data: ContactMessageRow[] }. Any other signed-in role
+ * receives a 403 error before the query runs. The limit of 200 rows keeps the
+ * response small even if the inbox grows.
  */
 import { ok, requireApiUser, route, unwrap } from "@/lib/api";
 

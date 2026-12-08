@@ -10,7 +10,9 @@
  * parents receive a 403 error. Processing validates the id and body, then
  * updates or removes the row through the caller's Supabase session so the
  * database's Row-Level Security policy confirms the role a second time. Outputs
- * are JSON: the updated AnnouncementRow for PUT and { deleted: true } for DELETE.
+ * are JSON: the updated AnnouncementRow for PUT and { deleted: true } for
+ * DELETE. Validation errors are returned per field. A missing announcement
+ * returns a 404 message.
  */
 import { ApiError, ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { announcementToRow } from "@/lib/mappers";

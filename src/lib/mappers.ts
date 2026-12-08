@@ -15,6 +15,7 @@
  */
 import type { AnnouncementInput, DailyReportInput, FaqInput, ProgramInput, SettingsInput } from "@/lib/validation";
 
+// ---- Programs (dollars → integer cents) ----
 export function programToRow(input: ProgramInput) {
   return {
     slug: input.slug,
@@ -31,6 +32,7 @@ export function programToRow(input: ProgramInput) {
   };
 }
 
+// ---- FAQs ----
 export function faqToRow(input: FaqInput) {
   return {
     question: input.question,
@@ -40,6 +42,7 @@ export function faqToRow(input: FaqInput) {
   };
 }
 
+// ---- Centre settings ----
 export function settingsToRow(input: SettingsInput) {
   return {
     center_name: input.centerName,
@@ -54,6 +57,7 @@ export function settingsToRow(input: SettingsInput) {
   };
 }
 
+// ---- Daily reports (incident details cleared when there is no incident) ----
 export function reportToRow(input: DailyReportInput) {
   return {
     child_id: input.childId,
@@ -70,6 +74,7 @@ export function reportToRow(input: DailyReportInput) {
   };
 }
 
+// ---- Announcements ----
 export function announcementToRow(input: AnnouncementInput) {
   return {
     title: input.title,

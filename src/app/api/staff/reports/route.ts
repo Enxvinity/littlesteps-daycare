@@ -6,14 +6,16 @@
  * Description:
  * This REST endpoint lists and creates children's daily reports for educators.
  * Inputs are a GET request with optional ?date= and ?childId= filters, or a POST
- * request whose JSON body holds the child, date, number of meals eaten, what they
- * ate, nap hours, mood, activities, toileting or diaper notes, an incident flag
- * with details, and a personal educator note. Processing checks the staff or
- * owner role, validates the report with Zod (an incident must include details),
- * and stores it with the signed-in educator as author; the database allows one
- * report per child per day, so a duplicate returns a 409 message asking the
- * educator to edit the existing report. Outputs are JSON: { data: ReportWithChild[] }
- * for GET and the created report (status 201) for POST.
+ * request whose JSON body holds the child, date, number of meals eaten, what
+ * they ate, nap hours, mood, activities, toileting or diaper notes, an incident
+ * flag with details, and a personal educator note. Processing checks the staff
+ * or owner role, validates the report with Zod (an incident must include
+ * details), and stores it with the signed-in educator as author; the database
+ * allows one report per child per day, so a duplicate returns a 409 message
+ * asking the educator to edit the existing report. Outputs are JSON: { data:
+ * ReportWithChild[] } for GET and the created report (status 201) for POST. Each
+ * report is returned with the child's name and the educator's name already
+ * attached.
  */
 import { ApiError, ok, readJson, readQuery, requireApiUser, route, unwrap } from "@/lib/api";
 import { reportToRow } from "@/lib/mappers";

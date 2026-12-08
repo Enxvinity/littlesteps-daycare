@@ -10,8 +10,10 @@
  * owner. Processing validates the input and calls the move_waitlist_entry or
  * remove_from_waitlist PostgreSQL function; each locks every entry in that
  * program before renumbering, so two simultaneous reorders can never produce
- * duplicate or missing positions. The output is JSON confirming the change:
- * { moved: true, position } or { removed: true }.
+ * duplicate or missing positions. The output is JSON confirming the change: {
+ * moved: true, position } or { removed: true }. Positions outside the current
+ * list are clamped to the first or last place. Only the owner can call either
+ * method.
  */
 import { ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { waitlistMoveSchema } from "@/lib/validation";

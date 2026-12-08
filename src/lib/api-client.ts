@@ -4,15 +4,18 @@
  * File: src/lib/api-client.ts
  *
  * Description:
- * This module is the browser-side helper that client components use to call
- * the LittleSteps REST API. Its inputs are an API path such as
+ * This module is the browser-side helper that client components use to call the
+ * LittleSteps REST API. Its inputs are an API path such as
  * /api/staff/attendance, an HTTP method (GET, POST, PUT, PATCH, or DELETE), and
- * an optional JavaScript object to send as the JSON body. Processing performs the
- * request with fetch and async/await, sends the session cookie automatically,
- * reads the standard { data } or { error } JSON envelope, and turns any failure
- * into an ApiClientError that carries the server's friendly message and any
- * field-level validation details. The output is the typed data returned by the
- * route, so forms and dashboards can simply await the result or show the error.
+ * an optional JavaScript object to send as the JSON body. Processing performs
+ * the request with fetch and async/await, sends the session cookie
+ * automatically, reads the standard { data } or { error } JSON envelope, and
+ * turns any failure into an ApiClientError that carries the server's friendly
+ * message and any field-level validation details. The output is the typed data
+ * returned by the route, so forms and dashboards can simply await the result or
+ * show the error. Network failures are reported with a plain message instead of
+ * a technical error. Every portal screen uses this one helper, so errors look
+ * the same everywhere.
  */
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";

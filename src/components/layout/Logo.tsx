@@ -14,6 +14,7 @@
  */
 import Link from "next/link";
 
+// ---- Brand mark (inline SVG, no image request) ----
 export function LogoMark({ className = "size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
@@ -32,6 +33,7 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
   );
 }
 
+// ---- Mark + wordmark, linked ----
 export function Logo({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
     <Link href={href} className="inline-flex items-center gap-2.5" aria-label="LittleSteps home">

@@ -164,8 +164,3 @@ export function unwrap<T>(result: { data: T; error: unknown }): T {
   if (result.error) throw result.error;
   return result.data;
 }
-
-// Used by scaffolded routes until a teammate implements them.
-export function notImplemented(feature: string) {
-  return fail(`${feature} has not been implemented yet.`, 501);
-}

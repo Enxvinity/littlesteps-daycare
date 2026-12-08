@@ -7,10 +7,12 @@
  * This REST endpoint edits or deletes one FAQ identified by the id in the URL.
  * Inputs are a PUT request with the full FAQ form (question, answer, sort order,
  * published flag) or a DELETE request, both from a signed-in owner. Processing
- * validates the id and body, then updates or removes the row through the
- * owner's Supabase session; if no row matches, a 404 error explains that the
- * FAQ no longer exists (for example if another tab already deleted it). Outputs
- * are JSON: the updated FaqRow for PUT and { deleted: true } for DELETE.
+ * validates the id and body, then updates or removes the row through the owner's
+ * Supabase session; if no row matches, a 404 error explains that the FAQ no
+ * longer exists (for example if another tab already deleted it). Outputs are
+ * JSON: the updated FaqRow for PUT and { deleted: true } for DELETE. Only the
+ * owner may call either method. Validation errors are returned per field so the
+ * editor can show them under each input.
  */
 import { ApiError, ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { faqToRow } from "@/lib/mappers";

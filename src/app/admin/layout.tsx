@@ -20,6 +20,7 @@ import { ROLE_LABEL } from "@/lib/roles";
 
 export const metadata: Metadata = { title: { default: "Owner dashboard", template: "%s · Owner · LittleSteps" } };
 
+// ---- Owner navigation ----
 const NAV = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/applications", label: "Applications" },
@@ -34,6 +35,7 @@ const EXTRA = [
   { href: "/", label: "View website" },
 ];
 
+// ---- Guard the whole /admin area, then render the shell ----
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole(["owner"]);
   return (

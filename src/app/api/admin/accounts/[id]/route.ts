@@ -5,14 +5,16 @@
  *
  * Description:
  * This REST endpoint manages one existing user account, identified by the user
- * id in the URL. Inputs are a PATCH request with { childId, action, relationship }
- * to link or unlink a child from a parent account, or a DELETE request to remove
- * the account entirely, both from a signed-in owner. Processing confirms the
- * target account exists and is a parent before changing links (so staff accounts
- * can never gain access to a child's records), and for deletion uses Supabase
- * Auth's admin API with the service-role key, refusing to delete the owner's own
- * account. Database cascades then remove the profile and its links. Outputs are
- * JSON confirmations: { linked } / { unlinked } or { deleted: true }.
+ * id in the URL. Inputs are a PATCH request with { childId, action, relationship
+ * } to link or unlink a child from a parent account, or a DELETE request to
+ * remove the account entirely, both from a signed-in owner. Processing confirms
+ * the target account exists and is a parent before changing links (so staff
+ * accounts can never gain access to a child's records), and for deletion uses
+ * Supabase Auth's admin API with the service-role key, refusing to delete the
+ * owner's own account. Database cascades then remove the profile and its links.
+ * Outputs are JSON confirmations: { linked } / { unlinked } or { deleted: true
+ * }. Every change is made through the owner's Supabase session or the server-
+ * only admin client, never from the browser.
  */
 import { ApiError, ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";

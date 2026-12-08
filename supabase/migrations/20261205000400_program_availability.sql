@@ -16,6 +16,7 @@
 -- and "waitlist only" badges.
 -- =============================================================================
 
+-- ---- Availability counts per active program ----
 create or replace function public.program_availability()
 returns table (
   program_id      uuid,
@@ -50,5 +51,6 @@ as $$
   where p.is_active;
 $$;
 
+-- ---- Permissions: anyone may read the counts ----
 revoke execute on function public.program_availability() from public;
 grant execute on function public.program_availability() to anon, authenticated;

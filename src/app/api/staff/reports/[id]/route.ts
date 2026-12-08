@@ -7,12 +7,13 @@
  * This REST endpoint edits or deletes one daily report identified by the id in
  * the URL. Inputs are a PUT request containing the full report form (same shape
  * as creating a report) or a DELETE request, both from signed-in staff or the
- * owner. Processing validates the data with Zod, clears incident details when
- * no incident is reported, records the editing educator as the author, and
- * applies the change through the user's Supabase session so Row-Level Security
- * re-checks the role; moving a report onto a day that already has one returns a
- * 409 message. Outputs are JSON: the updated ReportWithChild for PUT and
- * { deleted: true } for DELETE.
+ * owner. Processing validates the data with Zod, clears incident details when no
+ * incident is reported, records the editing educator as the author, and applies
+ * the change through the user's Supabase session so Row-Level Security re-checks
+ * the role; moving a report onto a day that already has one returns a 409
+ * message. Outputs are JSON: the updated ReportWithChild for PUT and { deleted:
+ * true } for DELETE. Only staff and the owner may call either method. A missing
+ * report returns a 404 message.
  */
 import { ApiError, ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { reportToRow } from "@/lib/mappers";

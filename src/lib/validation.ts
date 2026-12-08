@@ -12,7 +12,10 @@
  * incident report must include details), mirroring the database constraints so
  * users get clear messages before anything reaches PostgreSQL. The outputs are
  * exported schemas plus the TypeScript input types inferred from them, which
- * client forms reuse so both sides agree on the exact request shape.
+ * client forms reuse so both sides agree on the exact request shape. Each schema
+ * trims text and rejects values the database would refuse, so errors are caught
+ * early with a friendly message. Optional text fields are turned into null so
+ * the database never stores empty strings.
  */
 import { z } from "zod";
 import { MOODS, USER_ROLES } from "@/types/database";

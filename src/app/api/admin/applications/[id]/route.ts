@@ -11,8 +11,10 @@
  * then calls the approve_application or decline_application PostgreSQL function
  * so the capacity check, child record creation, status change, and waitlist
  * renumbering all happen atomically inside one locked transaction, even if two
- * owners click at the same moment. Outputs are JSON: the application for GET,
- * { status, childId } for PATCH, and { deleted: true } for DELETE.
+ * owners click at the same moment. Outputs are JSON: the application for GET, {
+ * status, childId } for PATCH, and { deleted: true } for DELETE. Errors raised
+ * inside the database functions, such as a full program, are returned as
+ * readable 400 messages. Only the owner can call any of the three methods.
  */
 import { ApiError, ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { applicationActionSchema } from "@/lib/validation";

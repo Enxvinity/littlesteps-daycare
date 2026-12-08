@@ -10,7 +10,9 @@
  * flag. Processing reuses one form for adding and editing, sends POST for a new
  * FAQ, PUT for an edited one, and DELETE to remove one, then reloads the list
  * and shows field-level validation messages returned by the API. The output is
- * an accurate FAQ list where hidden questions stay private until published.
+ * an accurate FAQ list where hidden questions stay private until published. A
+ * two-step delete button prevents an FAQ from being removed by a single
+ * accidental tap.
  */
 "use client";
 

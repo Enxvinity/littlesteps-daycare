@@ -6,11 +6,13 @@
  * Description:
  * This REST endpoint updates or deletes one contact-form message identified by
  * the id in the URL. Inputs are a PATCH request with { isRead } to mark the
- * message read or unread, or a DELETE request to remove it, both from a
- * signed-in owner. Processing validates the id and body, then performs the
- * partial update or the deletion through the owner's Supabase session, returning
- * a 404 error if the message no longer exists. Outputs are JSON: the updated
- * ContactMessageRow for PATCH and { deleted: true } for DELETE.
+ * message read or unread, or a DELETE request to remove it, both from a signed-
+ * in owner. Processing validates the id and body, then performs the partial
+ * update or the deletion through the owner's Supabase session, returning a 404
+ * error if the message no longer exists. Outputs are JSON: the updated
+ * ContactMessageRow for PATCH and { deleted: true } for DELETE. Only the owner
+ * can call either method because requireApiUser checks the role first. Row-Level
+ * Security repeats that check inside the database.
  */
 import { ApiError, ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { messageUpdateSchema } from "@/lib/validation";

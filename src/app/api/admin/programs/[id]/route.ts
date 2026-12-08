@@ -11,7 +11,9 @@
  * the stored values; for deletion, the database refuses to remove a program that
  * still has children or applications, and that refusal is returned as a friendly
  * 409 message suggesting the owner hide the program instead. Outputs are JSON:
- * the updated ProgramRow for PUT and { deleted: true } for DELETE.
+ * the updated ProgramRow for PUT and { deleted: true } for DELETE. Only the
+ * owner can call either method. Every change is validated with the same Zod
+ * schema used when a program is created.
  */
 import { ApiError, ok, readIdParam, readJson, requireApiUser, route, unwrap } from "@/lib/api";
 import { programToRow } from "@/lib/mappers";
