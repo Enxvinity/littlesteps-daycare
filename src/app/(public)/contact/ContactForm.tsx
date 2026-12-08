@@ -4,13 +4,13 @@
  * File: src/app/(public)/contact/ContactForm.tsx
  *
  * Description:
- * This client component will be the public contact form. Its inputs are the
- * visitor's name, email, optional phone number, subject, and message. Processing
- * will keep the fields in React state, validate them with contactRequestSchema
- * for instant feedback, send them to POST /api/contact with apiRequest, show a
- * loading state while sending, and display either a thank-you message or the
- * field errors returned by the server. The output will be a stored message in
- * the owner's dashboard inbox and a clear confirmation for the visitor.
+ * This client component is the public contact form. Its inputs are the visitor's
+ * name, email, optional phone number, subject, and message. Processing keeps the
+ * fields in React state, checks them with contactRequestSchema for instant
+ * feedback, and sends them to POST /api/contact with apiRequest while showing a
+ * loading state. Field errors from either check are shown under the matching
+ * inputs. The output is a stored message in the owner's dashboard inbox and a
+ * clear thank-you message for the visitor.
  */
 "use client";
 
@@ -26,17 +26,20 @@ import { contactRequestSchema, type ContactResponse } from "@/contracts/public-a
 type FieldErrors = Record<string, string[] | undefined>;
 
 export function ContactForm() {
+  // ---- Form fields ----
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
 
+  // ---- Status ----
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
 
+  // ---- Submit: check in the browser, then POST /api/contact ----
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSuccess(false);
@@ -70,6 +73,7 @@ export function ContactForm() {
     }
   }
 
+  // ---- Form ----
   return (
     <Card>
       <CardTitle>Send us a message</CardTitle>

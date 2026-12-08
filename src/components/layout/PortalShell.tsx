@@ -104,7 +104,7 @@ export function PortalShell({ areaLabel, homeHref, userName, roleLabel, navItems
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${
+              className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-medium ${
                 isActive(item.href) ? "bg-mint text-ink" : "bg-mist text-ink-soft"
               }`}
             >

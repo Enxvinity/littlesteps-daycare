@@ -4,14 +4,15 @@
  * File: src/app/(public)/enroll/EnrollmentForm.tsx
  *
  * Description:
- * This client component will be the online enrollment and waitlist form. Its
- * inputs are the chosen program, the child's first and last name and date of
- * birth, the guardian's name, email, and phone, the preferred start date, and
- * optional notes. Processing will keep the fields in React state, validate them
- * with enrollmentRequestSchema, send them to POST /api/applications, and read
- * the response to tell the family whether their application is pending review
- * or waitlisted (including their position in line). The output will be a
- * confirmation screen and a new application visible in the owner dashboard.
+ * This client component is the online enrollment and waitlist form. Its inputs
+ * are the list of programs with availability, an optional pre-selected program,
+ * and the family's entries: the child's name and date of birth, the guardian's
+ * name, email, and phone, the preferred start date, and optional notes.
+ * Processing keeps the fields in React state, validates them with
+ * enrollmentRequestSchema, and sends them to POST /api/applications. The
+ * response tells the family whether their application is pending review or
+ * waitlisted, including their exact place in line. The output is a confirmation
+ * screen and a new application in the owner dashboard.
  */
 "use client";
 
@@ -37,6 +38,7 @@ type EnrollmentFormProps = {
 export function EnrollmentForm({ programs, initialProgramSlug }: EnrollmentFormProps) {
   const startingProgram = programs.find((program) => program.slug === initialProgramSlug);
 
+  // ---- Form fields ----
   const [programId, setProgramId] = useState(startingProgram?.id ?? "");
   const [childFirstName, setChildFirstName] = useState("");
   const [childLastName, setChildLastName] = useState("");
@@ -47,6 +49,7 @@ export function EnrollmentForm({ programs, initialProgramSlug }: EnrollmentFormP
   const [preferredStartDate, setPreferredStartDate] = useState("");
   const [notes, setNotes] = useState("");
 
+  // ---- Status ----
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -55,6 +58,7 @@ export function EnrollmentForm({ programs, initialProgramSlug }: EnrollmentFormP
   const today = calgaryToday();
   const chosenProgram = programs.find((program) => program.id === programId);
 
+  // ---- Submit: check in the browser, then POST /api/applications ----
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
@@ -94,6 +98,7 @@ export function EnrollmentForm({ programs, initialProgramSlug }: EnrollmentFormP
     }
   }
 
+  // ---- Confirmation screen (pending or waitlisted) ----
   if (result) {
     const waitlisted = result.status === "waitlisted";
     return (
@@ -119,6 +124,7 @@ export function EnrollmentForm({ programs, initialProgramSlug }: EnrollmentFormP
     );
   }
 
+  // ---- Application form ----
   return (
     <Card>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>

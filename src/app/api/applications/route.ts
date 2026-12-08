@@ -4,19 +4,21 @@
  * File: src/app/api/applications/route.ts
  *
  * Description:
- * This public REST endpoint will receive online enrollment applications from
- * the Enroll page. Its input is a POST request from any visitor (no sign-in)
- * whose JSON body matches enrollmentRequestSchema in src/contracts/public-api.ts.
- * Processing will validate the body, then call the submit_enrollment_application
- * database function, which locks the program row, checks capacity, and either
- * stores the application as pending or places it on the waitlist at the next
- * position, all in one transaction so simultaneous submissions never collide.
- * The output will be JSON shaped as { data: EnrollmentResponse } with status
- * 201, or a clear 400 error. Until implemented it returns 501 Not Implemented.
+ * This public REST endpoint receives online enrollment applications from the
+ * Enroll page. Its input is a POST request from any visitor (no sign-in) whose
+ * JSON body matches enrollmentRequestSchema in src/contracts/public-api.ts.
+ * Processing validates the body with readJson, then calls the
+ * submit_enrollment_application database function, which locks the program row,
+ * checks capacity, and either stores the application as pending or adds it to
+ * the end of the waitlist in one transaction. Because of that lock, two families
+ * applying at the same moment can never get the same waitlist position. The
+ * output is JSON { data: EnrollmentResponse } with status 201, or a clear 400
+ * error explaining what was wrong.
  */
-import { ok, publicClient, readJson, route, unwrap } from "@/lib/api";
+import { ApiError, ok, publicClient, readJson, route, unwrap } from "@/lib/api";
 import { enrollmentRequestSchema, type EnrollmentResponse } from "@/contracts/public-api";
 
+// ---- Shape of one row returned by the database function ----
 type SubmitResult = {
   application_id: string;
   application_status: "pending" | "waitlisted";
@@ -24,8 +26,10 @@ type SubmitResult = {
 };
 
 export const POST = route(async (request) => {
+  // ---- 1. Validate the body ----
   const input = await readJson(request, enrollmentRequestSchema);
 
+  // ---- 2. Call the atomic database function (per-request client) ----
   const supabase = await publicClient();
 
   const rows = unwrap(
@@ -42,7 +46,9 @@ export const POST = route(async (request) => {
     }),
   ) as SubmitResult[];
 
+  // ---- 3. Convert to the camelCase response ----
   const row = rows[0];
+  if (!row) throw new ApiError(500, "The application could not be saved. Please try again.");
   const response: EnrollmentResponse = {
     applicationId: row.application_id,
     status: row.application_status,

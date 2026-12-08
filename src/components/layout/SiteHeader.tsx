@@ -51,7 +51,7 @@ export function SiteHeader() {
         <Logo />
 
         {/* ---- Desktop navigation ---- */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
@@ -59,8 +59,8 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors ${
-                  active ? "bg-mint-soft text-ink" : "text-ink-soft hover:text-ink"
+                className={`border-b-2 px-1 py-1 text-[15px] font-medium transition-colors ${
+                  active ? "border-mint text-ink" : "border-transparent text-ink-soft hover:text-ink"
                 }`}
               >
                 {link.label}
@@ -81,7 +81,7 @@ export function SiteHeader() {
         {/* ---- Mobile menu toggle ---- */}
         <button
           type="button"
-          className="inline-flex size-10 items-center justify-center rounded-full border border-line lg:hidden"
+          className="inline-flex size-10 items-center justify-center rounded-lg border border-line lg:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}

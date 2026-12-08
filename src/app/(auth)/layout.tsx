@@ -21,10 +21,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <section className="hidden flex-col justify-between bg-mint p-12 lg:flex">
         <Logo />
         <div className="max-w-md">
-          <h2 className="text-4xl font-extrabold leading-tight tracking-tight text-ink">Every day, a little step forward.</h2>
-          <p className="mt-4 text-lg text-ink">
-            Families check daily reports and send absence notices. Educators record attendance in a tap. The office keeps enrollment moving.
-          </p>
+          <h2 className="font-display text-4xl leading-tight text-ink">LittleSteps sign-in</h2>
+          <ul className="mt-6 space-y-3 text-lg text-ink">
+            <li><strong>Parents:</strong> today&apos;s report, pickup times, and absence notices.</li>
+            <li><strong>Educators:</strong> the attendance board and daily reports.</li>
+            <li><strong>Office:</strong> applications, the waitlist, and accounts.</li>
+          </ul>
         </div>
         <p className="text-sm text-ink">LittleSteps Early Learning Centre · Calgary, AB</p>
       </section>

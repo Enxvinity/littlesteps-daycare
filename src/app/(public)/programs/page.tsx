@@ -1,5 +1,5 @@
 /**
- * Author: Micah Grace Ramos
+ * Author: Micah Grace Ramos (revised by Hardy Ahuja, December 8, 2026)
  * Date: December 5, 2026
  * File: src/app/(public)/programs/page.tsx
  *
@@ -25,21 +25,22 @@ export const metadata: Metadata = {
   description: "Infant, toddler, preschool, and before & after school programs in Calgary, with monthly fees and current availability.",
 };
 
+// ---- Page: load data on the server, then render ----
 export default async function ProgramsPage() {
   const programs = await getPublicPrograms();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <PageHeader title="Programs & fees" description="Care for children from 12 months to Grade 6. Fees are monthly, in Canadian dollars, and spots update live." />
+      <PageHeader title="Programs & fees" description="Four rooms, from 12 months to Grade 6. Fees are monthly and include meals. The open-spot count comes straight from our enrollment list." />
 
       <div className="grid gap-5 md:grid-cols-2">
         {programs.map((program) => {
           const full = program.availability?.open_spots === 0;
           return (
-            <article key={program.id} className="flex flex-col gap-3 rounded-2xl border border-line p-6">
+            <article key={program.id} id={program.slug} className="flex scroll-mt-24 flex-col gap-3 rounded-xl border border-line p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-2xl font-extrabold">{program.name}</h2>
+                  <h2 className="font-display text-2xl">{program.name}</h2>
                   <p className="text-ink-soft">{program.age_range}</p>
                 </div>
                 <AvailabilityBadge availability={program.availability} />
@@ -71,10 +72,10 @@ export default async function ProgramsPage() {
         })}
       </div>
 
-      <div className="mt-8 rounded-2xl bg-mint-soft p-6 text-[15px]">
+      <div className="mt-8 border-l-4 border-mint bg-mist p-5 text-[15px]">
         <p>
-          <strong>Affordability grants.</strong> As a licensed facility-based program, eligible families receive Alberta affordability funding,
-          which lowers the amount you pay each month. We confirm your final parent fee when your enrollment is approved.
+          <strong>About the prices above.</strong> These are our full fees. Because we&apos;re a licensed centre, most Alberta families get the
+          provincial affordability grant taken off before they ever see a bill. We&apos;ll tell you your actual monthly amount when we offer you a spot.
         </p>
       </div>
     </div>

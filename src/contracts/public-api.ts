@@ -1,19 +1,17 @@
 /**
- * Author: [TEAMMATE PLACEHOLDER — Track A: Millie Julianne Padua OR Micah Grace Ramos]
+ * Author: Micah Grace Ramos
  * Date: December 5, 2026
  * File: src/contracts/public-api.ts
  *
  * Description:
- * This file is the agreed contract for the two public write endpoints owned by
- * Track A: POST /api/applications (online enrollment and waitlist) and POST
+ * This file is the agreed contract for the two public write endpoints in Track
+ * A: POST /api/applications (online enrollment and waitlist) and POST
  * /api/contact (contact form). Its inputs are the JSON bodies that the public
- * Enroll and Contact forms will send. Processing is done by the Zod schemas
- * below, which describe every field, its limits, and cross-field rules, and are
- * shared by the browser forms (for instant feedback) and the API routes (for
- * trusted validation). The outputs are the exported schemas, the request types
- * inferred from them, and the response types each route must return, so the
- * pages and routes stay in sync while being built. The contract was set up with
- * the project scaffold; Track A may extend it but should keep the field names.
+ * Enroll and Contact forms send. Processing is done by the Zod schemas below,
+ * which describe every field and its length limits and are used twice: in the
+ * browser for instant feedback and on the server for trusted validation. The
+ * response types describe exactly what each route returns. The outputs are the
+ * exported schemas and types that keep the pages and routes in sync.
  */
 import { z } from "zod";
 

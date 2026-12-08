@@ -1,126 +1,143 @@
 /**
- * Author: Micah Grace Ramos
+ * Author: Micah Grace Ramos (revised by Hardy Ahuja, December 8, 2026)
  * Date: December 5, 2026
  * File: src/app/(public)/page.tsx
  *
  * Description:
- * This Server Component will be the LittleSteps home page, the first thing
- * prospective Calgary families see. Its inputs will be the active programs with
- * live availability (from getPublicPrograms in src/lib/public-data.ts) and the
- * centre's contact settings (from getSiteSettings). Processing will lay out a
- * welcoming hero with the main call to action, a short summary of each age group
- * with its open-spot badge, the reasons families choose LittleSteps (licensing,
- * educators, meals, daily updates), and a closing call to apply or book a tour,
- * all responsive from phone to desktop. The output will be a fast, cached page
- * that sends families to Programs & Fees, Enroll, or Contact.
+ * This Server Component is the LittleSteps home page, the first thing
+ * prospective Calgary families see. Its inputs are the active programs with live
+ * availability (getPublicPrograms) and the centre's contact settings
+ * (getSiteSettings), loaded together with Promise.all. Processing builds a plain,
+ * specific introduction to the centre, a live "openings right now" list that
+ * reads each program's open spots and waitlist length, a typical daily
+ * schedule, a short note from the director, and a closing line with the phone
+ * number and address, all responsive from phone to desktop. The output is a
+ * fast, cached page that sends families to Programs & Fees, Enroll, or Contact.
  */
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
-import { AvailabilityBadge } from "@/components/public/AvailabilityBadge";
-import { getPublicPrograms } from "@/lib/public-data";
+import { getPublicPrograms, getSiteSettings } from "@/lib/public-data";
 import { formatCurrency } from "@/lib/format";
 
-const PORTAL_FEATURES = [
-  { title: "Daily report", text: "Meals, naps, mood, activities and a personal note from the educator." },
-  { title: "Attendance", text: "See check-in and check-out times for your children." },
-  { title: "Absence notices", text: "Tell staff about a sick day or early pickup from your phone." },
-];
-
-const REASONS = [
-  { title: "Licensed in Alberta", text: "A licensed facility-based program, eligible for provincial affordability grants." },
-  { title: "Qualified educators", text: "Certified early childhood educators and small ratios in every room." },
-  { title: "Hot lunches", text: "Two snacks and a hot lunch prepared on site, included in full-day fees." },
-  { title: "Daily reports", text: "See how your child’s day went in the parent portal, on any phone." },
+// ---- A normal weekday at the centre ----
+const DAY = [
+  { time: "7:00", what: "Doors open. Breakfast snack for early arrivals." },
+  { time: "8:30", what: "School-age kids head out with an educator for the morning bell." },
+  { time: "9:30", what: "Outside. We go out every day unless it's colder than -20 with the wind." },
+  { time: "11:45", what: "Hot lunch, cooked in our kitchen. This week: chicken and rice, lentil soup, pasta bake." },
+  { time: "12:30", what: "Naps for the little ones, books and quiet play for everyone else." },
+  { time: "3:15", what: "After-school group arrives. Snack, homework table, then the gym or the park." },
+  { time: "5:00", what: "Reports go out to parents so you can read them before pickup." },
+  { time: "6:00", what: "Last pickup." },
 ];
 
 export default async function HomePage() {
-  const programs = await getPublicPrograms();
+  const [programs, settings] = await Promise.all([getPublicPrograms(), getSiteSettings().catch(() => null)]);
+  const phone = settings?.phone ?? "(403) 555-0142";
 
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.4fr_1fr]">
+      {/* ---- Intro + live openings ---- */}
+      <section className="mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
         <div>
-          <p className="inline-flex rounded-full bg-mint-soft px-3 py-1 text-sm font-semibold text-ink">Licensed child care in Calgary</p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">A warm, safe place for your child to grow, one little step at a time.</h1>
-          <p className="mt-4 text-lg text-ink-soft">
-            Infant, toddler, preschool, and before &amp; after school care, with daily updates sent straight to your phone.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <h1 className="font-display text-4xl leading-[1.1] text-ink sm:text-[3.4rem]">Child care across from Olympic Plaza.</h1>
+          <div className="mt-6 max-w-xl space-y-4 text-lg text-ink-soft">
+            <p>
+              LittleSteps is a licensed centre in downtown Calgary with room for 36 kids, from one-year-olds up to Grade 6. We&apos;re open 7 to 6 on
+              weekdays, we cook lunch here, and every family gets a short note about their child&apos;s day before pickup.
+            </p>
+            <p>If you work downtown, you can walk over at lunch. A lot of our parents do.</p>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <ButtonLink href="/enroll" variant="urgent" size="lg">
-              Apply or join the waitlist
+              Apply for a spot
             </ButtonLink>
-            <ButtonLink href="/programs" variant="secondary" size="lg">
-              See programs &amp; fees
-            </ButtonLink>
+            <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="font-semibold text-ink underline decoration-mint decoration-2 underline-offset-4">
+              Or call to book a tour: {phone}
+            </a>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-3xl bg-mint-soft p-6 sm:p-7">
-          <p className="text-xs font-bold uppercase tracking-wider text-mint-deep">Every day, in the parent portal</p>
-          {PORTAL_FEATURES.map((feature) => (
-            <div key={feature.title} className="rounded-2xl bg-white p-4 shadow-(--shadowcard)]">
-              <p className="font-bold">{feature.title}</p>
-              <p className="mt-1 text-sm text-ink-soft">{feature.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-mist">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-3xl font-extrabold tracking-tight">Our programs</h2>
-              <p className="mt-1 text-ink-soft">Four age groups, one caring team. Availability updates live.</p>
-            </div>
-            <Link href="/programs" className="font-bold text-mint-deep hover:underline">
-              See all fees and details →
-            </Link>
+        <aside className="self-start rounded-xl border border-line">
+          <div className="border-b border-line px-5 py-4">
+            <h2 className="font-bold">Openings right now</h2>
+            <p className="text-sm text-ink-soft">Updated automatically from our enrollment list.</p>
           </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {programs.map((program) => (
-              <div key={program.id} className="flex flex-col gap-1.5 rounded-2xl bg-white p-5 shadow-(--shadow-card)]">
-                <div>
-                  <AvailabilityBadge availability={program.availability} />
-                </div>
-                <h3 className="mt-2 text-xl font-extrabold">{program.name}</h3>
-                <p className="text-sm text-ink-soft">{program.age_range}</p>
-                <p className="mt-2 text-2xl font-extrabold">
-                  {formatCurrency(program.monthly_fee_cents)}
-                  <span className="text-sm font-medium text-ink-soft"> / month</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
+          <ul className="divide-y divide-line">
+            {programs.map((program) => {
+              const open = program.availability?.open_spots ?? 0;
+              const waiting = program.availability?.waitlist_count ?? 0;
+              return (
+                <li key={program.id}>
+                  <Link href={`/programs#${program.slug}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-mist">
+                    <span>
+                      <span className="block font-semibold">{program.name}</span>
+                      <span className="block text-sm text-ink-soft">
+                        {program.age_range} · {formatCurrency(program.monthly_fee_cents).replace(".00", "")}/mo
+                      </span>
+                    </span>
+                    <span className={`shrink-0 text-sm font-semibold ${open > 0 ? "text-mint-deep" : "text-coral-deep"}`}>
+                      {open > 0 ? `${open} ${open === 1 ? "spot" : "spots"} open` : waiting > 0 ? `Full, ${waiting} waiting` : "Full"}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="border-t border-line px-5 py-3 text-xs text-ink-soft">Fees shown before the Alberta affordability grant, which most families qualify for.</p>
+        </aside>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="text-3xl font-extrabold tracking-tight">Why families choose LittleSteps</h2>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {REASONS.map((reason) => (
-            <div key={reason.title}>
-              <div className="size-3 rounded-full bg-mint" aria-hidden />
-              <h3 className="mt-3 text-lg font-extrabold">{reason.title}</h3>
-              <p className="mt-1 text-[15px] text-ink-soft">{reason.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-ink p-8 text-white sm:p-10">
+      {/* ---- A day here ---- */}
+      <section className="border-y border-line bg-mist">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 className="text-3xl font-extrabold tracking-tight">Ready to take the first step?</h2>
-            <p className="mt-2 text-line">Apply online in about three minutes, or contact us to book a tour.</p>
+            <h2 className="font-display text-3xl">What a day looks like</h2>
+            <p className="mt-3 text-ink-soft">
+              Every room runs a little differently, but this is the rough shape of a weekday. Infants keep their own nap and bottle schedule from home.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/enroll" size="lg">
-              Apply now
+          <ol className="divide-y divide-line border-y border-line">
+            {DAY.map((item) => (
+              <li key={item.time} className="grid grid-cols-[4.5rem_1fr] gap-4 py-3">
+                <span className="font-semibold tabular-nums text-ink">{item.time}</span>
+                <span className="text-ink-soft">{item.what}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ---- Note from the director ---- */}
+      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
+        <h2 className="font-display text-3xl">A note from Priya</h2>
+        <div className="max-w-2xl space-y-4 text-[17px] leading-relaxed text-ink">
+          <p>
+            I started LittleSteps after years of working in bigger centres where parents found out about their kid&apos;s day from a sticky note on the
+            cubby. We&apos;re small on purpose. Every educator here knows every child, and you&apos;ll know them too.
+          </p>
+          <p>
+            Once your child starts, you&apos;ll have a parent login where you can read their daily report, check drop-off and pickup times, and let us
+            know if they&apos;re home sick. No app to download, it works in your phone&apos;s browser.
+          </p>
+          <p>Come by for a tour any weekday morning. Bring the kids, they usually head straight for the water table.</p>
+          <p className="font-semibold">Priya Sandhu, Director</p>
+        </div>
+      </section>
+
+      {/* ---- Closing line ---- */}
+      <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
+        <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-lg">
+            <span className="font-semibold">{settings ? `${settings.address_line}, ${settings.city}` : "800 Macleod Trail SE, Calgary"}</span>
+            <span className="text-ink-soft"> · Monday to Friday, 7:00 a.m. to 6:00 p.m.</span>
+          </p>
+          <div className="flex gap-3">
+            <ButtonLink href="/programs" variant="secondary">
+              Programs &amp; fees
             </ButtonLink>
-            <ButtonLink href="/contact" variant="secondary" size="lg">
-              Book a tour
+            <ButtonLink href="/contact" variant="secondary">
+              Contact us
             </ButtonLink>
           </div>
         </div>

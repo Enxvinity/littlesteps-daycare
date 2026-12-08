@@ -4,14 +4,14 @@
  * File: src/app/(public)/enroll/page.tsx
  *
  * Description:
- * This Server Component will host the public online enrollment application.
- * Its inputs will be the list of active programs with availability (so the form
- * can show which programs are full) and an optional ?program= slug when the
- * visitor arrives from a program card. Processing will explain what happens
- * after applying (owner review, or automatic waitlist placement when a program
- * is full), then render the EnrollmentForm client component with the program
- * list. The output will be a single, mobile-friendly page where families apply
- * or join the waitlist without creating an account.
+ * This Server Component hosts the public online enrollment application. Its
+ * inputs are the list of active programs with live availability and an optional
+ * ?program= slug when the visitor arrives from a program card. Processing loads
+ * the programs on the server, explains what happens after applying (owner
+ * review, or automatic waitlist placement when a program is full), and renders
+ * the EnrollmentForm client component with the program pre-selected. No account
+ * is needed to apply. The output is a single, mobile-friendly page where
+ * families apply or join the waitlist.
  */
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/Card";
@@ -28,9 +28,11 @@ type EnrollPageProps = {
 };
 
 export default async function EnrollPage({ searchParams }: EnrollPageProps) {
+  // ---- Load programs on the server ----
   const { program } = await searchParams;
   const programs = await getPublicPrograms();
 
+  // ---- Form + what happens next ----
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_20rem]">
       <div>
@@ -41,8 +43,8 @@ export default async function EnrollPage({ searchParams }: EnrollPageProps) {
         <EnrollmentForm programs={programs} initialProgramSlug={program} />
       </div>
 
-      <aside className="h-fit rounded-2xl bg-mist p-6 lg:mt-24">
-        <h2 className="text-lg font-extrabold">What happens next</h2>
+      <aside className="h-fit rounded-xl bg-mist p-6 lg:mt-24">
+        <h2 className="font-display text-xl">What happens next</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] text-ink-soft">
           <li>The director reviews your application within two business days.</li>
           <li>If the program is full, you join the waitlist automatically.</li>
