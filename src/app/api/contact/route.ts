@@ -1,5 +1,5 @@
 /**
- * Author: [TEAMMATE PLACEHOLDER — Track A: Millie Julianne Padua OR Micah Grace Ramos]
+ * Author: Micah Grace Ramos
  * Date: December 5, 2026
  * File: src/app/api/contact/route.ts
  *
@@ -14,16 +14,24 @@
  * true } } with status 201, and the message will appear in the owner's inbox.
  * Until implemented it returns 501 Not Implemented.
  */
-import { notImplemented, route } from "@/lib/api";
+import { ok, publicClient, readJson, route } from "@/lib/api";
+import { contactRequestSchema, type ContactResponse } from "@/contracts/public-api";
 
-// TODO (Track A): implement POST /api/contact
-//   1. const input = await readJson(request, contactRequestSchema);
-//   2. const supabase = await publicClient();
-//   3. Insert into "contact_messages" with columns name, email, phone (or null), subject, message.
-//      Do NOT add .select() after insert — anonymous visitors are not allowed to read messages back.
-//   4. Check the { error } result (throw it so the route wrapper turns it into an HTTP error).
-//   5. return ok({ received: true }, 201);
-//   6. Test: send a message, then sign in as owner@owner.com and open Messages.
-export const POST = route(async () => {
-  return notImplemented("Contact form");
+export const POST = route(async (request) => {
+  const input = await readJson(request, contactRequestSchema);
+
+  const supabase = await publicClient();
+
+  const { error } = await supabase.from("contact_messages").insert({
+    name: input.name,
+    email: input.email,
+    phone: input.phone || null,
+    subject: input.subject,
+    message: input.message,
+  });
+
+  if (error) throw error;
+
+  const response: ContactResponse = { received: true };
+  return ok(response, 201);
 });

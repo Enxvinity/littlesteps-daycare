@@ -46,6 +46,14 @@ export const GET = route(async () => {
   ) as unknown as ParentChildRow[];
  
   // 3. Skip withdrawn children and convert to camelCase
+    .from("parent_children")
+    .select(
+      "relationship, child:children(id, first_name, last_name, date_of_birth, allergies, status, program:programs(name))"
+    )
+    .eq("parent_id", user.id)
+    ) as unknown as ParentChildRow[];
+
+  //3. Skip withdrawn children and convert to camelCase
   const children: ParentChild[] = [];
   for (const row of rows) {
     const child = row.child;
