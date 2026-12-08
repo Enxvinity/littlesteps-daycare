@@ -15,7 +15,8 @@
  */
 import { ok, requireApiUser, route, unwrap } from "@/lib/api";
 import type { ParentChild } from "@/contracts/parent-api";
-
+ 
+// What one row looks like after the join
 type ParentChildRow = {
   relationship: string;
   child: {
@@ -28,29 +29,28 @@ type ParentChildRow = {
     program: { name: string } | null;
   } | null;
 };
-
+ 
 // GET /api/parent/children
 export const GET = route(async () => {
-  
-  //1. Only parents may call this
+  // 1. Only parents may call this
   const { supabase, user } = await requireApiUser(["parent"]);
-
-  //2. Load this parent's links, with each child's details and program name
+ 
+  // 2. Load this parent's links, with each child's details and program name
   const rows = unwrap(
     await supabase
-    .from("parent_children")
-    .select(
-      "relationship, child:children(id, first_name, last_name, date_of_birth, allergies, status, program:programs(name))"
-    )
-    .eq("parent_id", user.id)
-  ) as ParentChildRow[];
-
-  //3. Skip withdrawn children and convert to camelCase
+      .from("parent_children")
+      .select(
+        "relationship, child:children(id, first_name, last_name, date_of_birth, allergies, status, program:programs(name))"
+      )
+      .eq("parent_id", user.id)
+  ) as unknown as ParentChildRow[];
+ 
+  // 3. Skip withdrawn children and convert to camelCase
   const children: ParentChild[] = [];
   for (const row of rows) {
     const child = row.child;
     if (!child || child.status === "withdrawn") continue;
-
+ 
     children.push({
       id: child.id,
       firstName: child.first_name,
@@ -61,6 +61,7 @@ export const GET = route(async () => {
       relationship: row.relationship,
     });
   }
-
+ 
+  // 4. Send them back
   return ok(children);
 });

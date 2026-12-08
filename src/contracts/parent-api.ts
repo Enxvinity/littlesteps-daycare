@@ -1,5 +1,5 @@
 /**
- * Author: Millie Julianne Padua
+ * 
  * Date: December 5, 2026
  * File: src/contracts/parent-api.ts
  *
