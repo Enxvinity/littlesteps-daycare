@@ -15,8 +15,7 @@
  */
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/Card";
-import { ScaffoldNotice } from "@/components/scaffold/ScaffoldNotice";
-import { AbsenceForm } from "@/app/portal/absences/AbsenceForm";
+import { AbsenceNotices } from "./AbsenceNotices";
 
 export const metadata: Metadata = { title: "Report an absence" };
 
@@ -24,16 +23,7 @@ export default function ParentAbsencesPage() {
   return (
     <>
       <PageHeader title="Report an absence or early pickup" description="Let us know before 9:00 a.m. so we can plan the day." />
-      <AbsenceForm />
-      <ScaffoldNotice
-        track="B"
-        title="Absence notices"
-        tasks={[
-          "Implement GET/POST /api/parent/absences and DELETE /api/parent/absences/[id].",
-          "Finish AbsenceForm.tsx (see its TODO).",
-          "Below the form, list the parent's notices with a 'Seen by staff' badge and a Cancel button (ConfirmButton) for future, unseen ones.",
-        ]}
-      />
+      <AbsenceNotices />
     </>
   );
 }
