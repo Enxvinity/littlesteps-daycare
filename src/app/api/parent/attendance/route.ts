@@ -69,5 +69,5 @@ export const GET = route(async (request: Request) => {
 
 
 
-  return ok("attendance");
+  return ok(attendance);
 });
