@@ -1,20 +1,21 @@
 -- =============================================================================
--- Author: [TEAMMATE PLACEHOLDER — Track B: Millie Julianne Padua OR Micah Grace Ramos]
+-- Author: Millie Julianne Padua
 -- Date: December 5, 2026
 -- File: supabase/seed/02_track_b_demo_seed.sql
 --
 -- Description:
--- This script will grow the demo database to the size described in the Phase 1
--- outline: about 30 enrolled children, 5 staff members, and two weeks of
--- attendance and daily-report history. Its inputs are the fixed program ids and
--- demo accounts created by 01_base_seed.sql, plus the new families, children,
--- staff invitations, and history rows written in this file. Processing inserts
--- invitations before any auth users (the invite-only trigger rejects anything
--- else), adds children only to programs with free capacity, and generates
--- weekday history relative to public.calgary_today() so the demo always looks
--- current. The output is a realistic data set for testing pagination, the
--- attendance board, the parent feed, and the 10–20 concurrent user load test.
--- Run it once after 01_base_seed.sql (Supabase SQL editor).
+-- This script grows the demo database to the size described in the Phase 1
+-- outline: 30 enrolled children, 5 staff members, and two weeks of attendance
+-- and daily-report history. Its inputs are the fixed program ids and demo
+-- accounts created by 01_base_seed.sql, plus the 23 children, staff and parent
+-- invitations, announcements, and notices written in this file. Processing adds
+-- children only to programs that still have room (the infant room stays full for
+-- the waitlist demo), registers the extra people as invitations so they can sign
+-- up at /activate, and generates weekday history relative to
+-- public.calgary_today() so the demo always looks current. Every insert skips
+-- rows that already exist, so running the script twice does no harm. The output
+-- is a realistic data set for testing the attendance board, the parent feed, and
+-- the 10 to 20 concurrent user load test.
 -- =============================================================================
 
 -- ---- Reference ids from 01_base_seed.sql (do not change) ----
@@ -66,24 +67,24 @@ insert into public.children (id, first_name, last_name, date_of_birth, program_i
   ('c0000000-0000-4000-8000-000000000122', 'Elijah',  'Brown',     '2017-04-08', '11111111-1111-4111-8111-000000000004', null),
   ('c0000000-0000-4000-8000-000000000123', 'Eliana',  'Tremblay',  '2018-08-17', '11111111-1111-4111-8111-000000000004', null)
 on conflict (id) do nothing;
- 
+
 -- =============================================================================
 -- 2. Invitations: 3 more staff (5 staff in total with the owner and base staff),
 --    plus 2 parent families linked to their children. They sign up at /activate.
 -- =============================================================================
 insert into public.account_invites (email, full_name, role) values
-  ('priya.staff@littlesteps.test',  'Priya Sharma',  'staff'),
-  ('marcus.staff@littlesteps.test', 'Marcus Chen',   'staff'),
-  ('julie.staff@littlesteps.test',  'Julie Gagnon',  'staff')
+  ('amara.okonkwo@staff.com', 'Amara Okonkwo', 'staff'),
+  ('daniel.reyes@staff.com',  'Daniel Reyes',  'staff'),
+  ('hannah.becker@staff.com', 'Hannah Becker', 'staff')
 on conflict do nothing;
- 
+
 insert into public.account_invites (email, full_name, role, child_ids) values
-  ('linh.nguyen@littlesteps.test', 'Linh Nguyen', 'parent',
+  ('linh.nguyen@parent.com', 'Linh Nguyen', 'parent',
      array['c0000000-0000-4000-8000-000000000101', 'c0000000-0000-4000-8000-000000000108']::uuid[]),
-  ('raj.patel@littlesteps.test',   'Raj Patel',   'parent',
+  ('raj.patel@parent.com',   'Raj Patel',   'parent',
      array['c0000000-0000-4000-8000-000000000102', 'c0000000-0000-4000-8000-000000000117']::uuid[])
 on conflict do nothing;
- 
+
 -- =============================================================================
 -- 3. Two weeks of weekday attendance for every enrolled child.
 --    About 1 in 12 days is skipped at random so it looks like real absences.
@@ -105,7 +106,7 @@ cross join days
 where c.status = 'enrolled'
   and random() > 0.08
 on conflict (child_id, attendance_date) do nothing;
- 
+
 -- =============================================================================
 -- 4. Daily reports for every day a child attended (and has no report yet).
 --    Everyone starts as "happy"; step 4b changes some moods and adds incidents.
@@ -118,7 +119,7 @@ select
   a.attendance_date,
   1 + floor(random() * 3)::int,                                         -- 1 to 3 meals
   (array['Ate everything', 'Tried the new soup', 'Only wanted fruit', 'Asked for seconds'])[1 + floor(random() * 4)::int],
-  round((0.5 + random() * 2)::numeric, 1),                              -- 0.5 to 2.5 hours
+  round((1 + random() * 4)::numeric) / 2,                                -- 0.5 to 2.5 hours, in half-hour steps
   'happy',
   (array['Painting and outdoor play', 'Story time and blocks', 'Music and movement',
          'Sand table and puzzles', 'Nature walk and crafts'])[1 + floor(random() * 5)::int],
@@ -134,7 +135,7 @@ where a.attendance_date between public.calgary_today() - 14 and public.calgary_t
     select 1 from public.daily_reports r
     where r.child_id = a.child_id and r.report_date = a.attendance_date
   );
- 
+
 -- 4b. Vary moods for the new children's reports (about 40% change).
 update public.daily_reports set mood = 'calm'
   where child_id::text like 'c0000000-0000-4000-8000-0000000001%' and random() < 0.20;
@@ -142,27 +143,23 @@ update public.daily_reports set mood = 'tired'
   where child_id::text like 'c0000000-0000-4000-8000-0000000001%' and mood = 'happy' and random() < 0.15;
 update public.daily_reports set mood = 'fussy'
   where child_id::text like 'c0000000-0000-4000-8000-0000000001%' and mood = 'happy' and random() < 0.07;
- 
+
 -- 4c. A few incidents (had_incident = true always comes with incident_details).
 update public.daily_reports
   set had_incident = true,
       incident_details = 'Bumped knee on the playground. Ice pack applied and comforted; no further concerns.'
   where child_id::text like 'c0000000-0000-4000-8000-0000000001%' and random() < 0.03;
- 
+
 -- =============================================================================
 -- 5. More announcements and absence notices for upcoming weekdays.
 -- =============================================================================
-insert into public.announcements (title, body, is_pinned, author_id, published_at) values
-  ('Winter closure dates',
-   E'LittleSteps will be closed December 24 to January 1.\nWe reopen Monday, January 4 at 7:30 a.m.',
-   true, 'a0000000-0000-4000-8000-000000000002', now() - interval '2 days'),
-  ('Pyjama day this Friday',
-   E'Children are welcome to wear pyjamas on Friday.\nPlease still pack warm outdoor clothes!',
-   false, 'a0000000-0000-4000-8000-000000000002', now() - interval '1 day'),
-  ('Label your mittens',
-   E'We have a growing pile of mittens in lost and found.\nPlease label your child\'s winter gear.',
-   false, 'a0000000-0000-4000-8000-000000000002', now() - interval '5 days');
- 
+insert into public.announcements (title, body, is_pinned, author_id, published_at)
+select 'Label your mittens',
+       E'We have a growing pile of mittens in lost and found.\nPlease label your child''s winter gear.',
+       false, 'a0000000-0000-4000-8000-000000000002', now() - interval '5 days'
+where not exists (select 1 from public.announcements where title = 'Label your mittens');
+-- (Closure dates and Pajama Day are already announced in 01_base_seed.sql.)
+
 -- Absence / early-pickup notices for the next two weekdays, using existing parent links.
 -- (Two separate inserts so the 'absence' / '14:30' values match their column types.)
 insert into public.absence_notices (child_id, parent_id, notice_type, notice_date, pickup_time, reason)
@@ -171,20 +168,22 @@ select pc.child_id, pc.parent_id, 'absence',
         where extract(isodow from d) < 6),
        null, 'Doctor appointment in the morning.'
 from public.parent_children pc
+where not exists (select 1 from public.absence_notices where reason = 'Doctor appointment in the morning.')
 order by pc.child_id
 limit 1
 on conflict do nothing;
- 
+
 insert into public.absence_notices (child_id, parent_id, notice_type, notice_date, pickup_time, reason)
 select pc.child_id, pc.parent_id, 'early_pickup',
        (select min(d)::date from generate_series(public.calgary_today() + 2, public.calgary_today() + 8, interval '1 day') d
         where extract(isodow from d) < 6),
        '14:30', 'Family dinner in Banff.'
 from public.parent_children pc
+where not exists (select 1 from public.absence_notices where reason = 'Family dinner in Banff.')
 order by pc.child_id desc
 limit 1
 on conflict do nothing;
- 
+
 -- ---- Verification (run after seeding) ----
 -- select p.name, count(c.id) as enrolled, p.capacity
 -- from public.programs p left join public.children c on c.program_id = p.id and c.status = 'enrolled'

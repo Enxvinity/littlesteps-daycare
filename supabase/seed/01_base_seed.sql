@@ -35,16 +35,16 @@ values (
 -- ---- Programs (fixed ids so other seed scripts can reference them) ----
 insert into public.programs (id, slug, name, age_range, schedule, monthly_fee_cents, capacity, ratio, description, includes, sort_order) values
   ('11111111-1111-4111-8111-000000000001', 'infant', 'Infant Care', '12 to 18 months', 'Full day, Monday to Friday, 7:00 a.m. – 6:00 p.m.', 145000, 4, '1 educator : 3 infants',
-   'A calm, home-like room where our youngest learners follow their own sleep and feeding rhythms. Educators keep a written log of every bottle, meal, nap, and diaper change, shared with you each afternoon.',
+   'Four babies, two educators. Your child keeps the nap and bottle schedule they have at home, and we write down every feed, nap, and diaper so you can see it at pickup.',
    array['Individual sleep and feeding schedules', 'Daily written care log', 'Diapers and wipes', 'Morning and afternoon snacks plus a hot lunch'], 1),
   ('11111111-1111-4111-8111-000000000002', 'toddler', 'Toddler Program', '19 months to 3 years', 'Full day, Monday to Friday, 7:00 a.m. – 6:00 p.m.', 130000, 10, '1 educator : 6 toddlers',
-   'Busy hands and big feelings are welcome here. Toddlers build language, independence, and friendships through sensory play, music, outdoor time, and gentle routines like toilet learning.',
+   'Lots of outside time, songs, paint, and sand. This is also where most kids start toilet training, and we follow whatever routine you use at home.',
    array['Play-based learning aligned with Flight, Alberta''s curriculum framework', 'Outdoor play twice a day', 'Toilet learning support', 'Two snacks and a hot lunch'], 2),
   ('11111111-1111-4111-8111-000000000003', 'preschool', 'Preschool', '3 to 5 years', 'Full day, Monday to Friday, 7:00 a.m. – 6:00 p.m.', 115000, 12, '1 educator : 8 children',
-   'Our preschoolers get ready for kindergarten through early literacy, counting games, science projects, and lots of pretend play. We focus on confidence, curiosity, and getting along with others.',
+   'Getting ready for kindergarten without worksheets: counting games, letters, building, and a library trip every Thursday.',
    array['Kindergarten-readiness activities', 'Weekly library and nature walks', 'Learning stories shared with families', 'Two snacks and a hot lunch'], 3),
   ('11111111-1111-4111-8111-000000000004', 'school-age', 'Before & After School', 'Kindergarten to Grade 6', 'Before school 7:00 – 8:30 a.m. and after school 3:15 – 6:00 p.m.', 65000, 10, '1 educator : 15 children',
-   'A relaxed place to land before and after the school bell. Children get a healthy snack, homework time, outdoor games, and clubs, with walking drop-off and pick-up for nearby schools.',
+   'We walk kids to and from nearby schools, give them a snack, and keep a homework table going until pickup. Full-day care on PD days for an extra fee.',
    array['Walking escort to and from nearby schools', 'Homework help', 'After-school snack', 'Full-day care on PD days (extra fee)'], 4);
 
 -- ---- FAQs ----

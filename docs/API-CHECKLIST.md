@@ -1,8 +1,6 @@
 # LittleSteps REST API — Integration Checklist
 
-<!-- Author: Millie Julianne Padua 
-· Date: December 5, 2026 
--->
+<!-- Author: Millie Julianne Padua · Date: December 5, 2026 · Re-tested: December 8, 2026 -->
 
 This checklist records the manual check of every endpoint against the running app (`npm run dev`).
 For each row, sign in as the listed role, perform the action in the UI (or with the browser dev tools
@@ -18,7 +16,7 @@ Status key: ✅ works · ❌ broken (describe) · ⏳ not tested yet
 | GET | `/api/faqs` | Published FAQs only | ✅ | |
 | GET | `/api/settings` | Centre contact details | ✅ | |
 | POST | `/api/applications` | 201; Infant → `waitlisted` with position | ✅ | Track A |
-| POST | `/api/contact` | 201; appears in owner Messages | ❌ | only white space |
+| POST | `/api/contact` | 201; appears in owner Messages | ✅ | Re-tested Dec 8: message appears in owner Messages; whitespace-only fields are rejected with "Required." |
 
 ## Owner (`owner@owner.com`)
 
@@ -27,7 +25,7 @@ Status key: ✅ works · ❌ broken (describe) · ⏳ not tested yet
 | GET | `/api/admin/overview` | Counts + per-program capacity | ✅ | |
 | GET | `/api/admin/applications?status=pending` | Pending list | ✅ | |
 | PATCH | `/api/admin/applications/{id}` | approve → child created | ✅ | |
-| DELETE | `/api/admin/applications/{id}` | Record removed | ⏳ | |
+| DELETE | `/api/admin/applications/{id}` | Record removed | ✅ | Re-tested Dec 8 |
 | GET | `/api/admin/waitlist` | Grouped by program | ✅ | |
 | PUT | `/api/admin/waitlist/{id}` | Position changes, no gaps | ✅ | |
 | DELETE | `/api/admin/waitlist/{id}` | Removed, others shift up | ✅ | |

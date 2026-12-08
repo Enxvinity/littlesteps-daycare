@@ -27,7 +27,7 @@ Built by **Team BrightBytes** for CPRG 306-B (Web Development 2), Southern Alber
 ## Architecture (three tiers)
 
 1. **Presentation** — React pages and components (`src/app`, `src/components`).
-2. **Application** — Next.js API routes (`src/app/api`), request proxy (`src/proxy.ts`), and shared server logic (`src/lib`).
+2. **Application** — Next.js API routes (`src/app/api`), the request proxy that guards pages by role (`src/proxy.ts`, Next.js 16's name for middleware), and shared server logic (`src/lib`).
 3. **Data** — Supabase PostgreSQL (`supabase/migrations`), with RLS policies and transactional SQL functions.
 
 Access is checked in three layers: the request proxy redirects by role, each server layout and API route
@@ -69,7 +69,7 @@ SQL lives in `supabase/`:
 
 - `migrations/` — schema, RLS policies, functions/triggers, availability function (run in order)
 - `seed/01_base_seed.sql` — programs, FAQs, settings, demo accounts, 7 children, sample history
-- `seed/02_track_b_demo_seed.sql` — larger demo data set (~30 children, 5 staff, 2 weeks of history)
+- `seed/02_track_b_demo_seed.sql` — larger demo data set (30 children, 5 staff, 2 weeks of attendance and reports)
 
 ## Project structure
 
@@ -83,6 +83,7 @@ src/
     portal/          parent portal
     api/             REST API route handlers
   components/        UI building blocks and layouts
+  content/           static page content (staff profiles)
   contracts/         request/response contracts for the public and parent APIs
   hooks/             custom React hooks
   lib/               Supabase clients, auth, API helpers, validation, formatting
@@ -96,5 +97,5 @@ docs/                API integration checklist
 | Member | Main responsibilities |
 |---|---|
 | Hardy Ahuja | Supabase Auth and role-based access, database schema/RLS/functions, REST API architecture, owner dashboard, staff portal |
-| Track A member | Public website pages, online enrollment and contact APIs, updated architecture diagram |
-| Track B member | Parent portal and parent APIs, demo data seed, API integration checklist, team contribution document |
+| Micah Grace Ramos | Public website (Home, Programs & Fees, About & Staff, Contact & FAQ, Enroll), online enrollment and contact APIs, updated architecture diagram |
+| Millie Julianne Padua | Parent portal (daily reports, attendance, announcements, absence notices), parent APIs, demo data seed, API integration checklist, team contribution document |
